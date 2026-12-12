@@ -48,3 +48,16 @@ or similar verion of linux, try running the following commands and then restarti
 sudo apt-get install bluetooth bluez libbluetooth-dev libudev-dev
 sudo setcap cap_net_raw+eip $(eval readlink -f `which node`)
 ```
+
+On Raspberry Pi OS / Debian 12 (Bookworm), if noble still reports the adapter
+as `unauthorized` after granting `cap_net_raw`, try adding `cap_net_admin` to
+the Node binary used by Homebridge:
+
+```
+sudo setcap 'cap_net_raw,cap_net_admin+eip' "$(readlink -f "$(command -v node)")"
+```
+
+`cap_net_admin` grants broader network-administration privileges. Use this
+only as a fallback, grant it only to the intended Node binary, and only when
+needed. If Homebridge uses a different Node binary than the one on your
+current `PATH`, replace the command's `node` path with that binary.
