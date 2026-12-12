@@ -4,7 +4,7 @@ import { BaseAccessory } from '../shared/base-accessory.ts'
 import { debounceTime, map, startWith } from 'rxjs/operators'
 import { Subject } from 'rxjs'
 import { HsbColor } from '../shared/colors.ts'
-import { logInfo } from '../shared/util.ts'
+import { logError, logInfo } from '../shared/util.ts'
 import { RestBaby } from './rest-baby.ts'
 
 export class RestBabyAccessory extends BaseAccessory {
@@ -48,7 +48,10 @@ export class RestBabyAccessory extends BaseAccessory {
       (on) => {
         logInfo(`Turning ${on ? 'on first routine for' : 'off'} ${name}`)
         if (on) {
-          restBaby.turnOnRoutine()
+          restBaby.turnOnRoutine().catch((error) => {
+            logError(`Failed to turn on first routine for ${name}`)
+            logError(error)
+          })
         } else {
           restBaby.turnOff()
         }
