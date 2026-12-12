@@ -1,0 +1,32 @@
+name: Generate Actions lockfile
+
+on:
+  push:
+    branches:
+      - chore/dependabot-seven-day-cooldown
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Generate lockfile
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -fsSL https://github.com/github/gh-actions-lock/releases/download/v0.5.1/linux-amd64 -o /tmp/gh-actions-lock
+          echo '94009f287cfcc046ff371824824c203a8a44c981ca2dac344052744897c29c3a  /tmp/gh-actions-lock' | sha256sum --check
+          chmod 755 /tmp/gh-actions-lock
+          /tmp/gh-actions-lock .github/workflows/nodejs.yml .github/workflows/release.yml
+      - uses: actions/upload-artifact@v4.6.2
+        with:
+          name: actions-lock
+          path: |
+            .github/workflows/actions.lock
+            .github/workflows/nodejs.yml
+            .github/workflows/release.yml
