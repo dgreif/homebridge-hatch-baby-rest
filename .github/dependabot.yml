@@ -8,10 +8,10 @@ updates:
       all-dependencies:
         patterns:
           - '*'
-    # Wait 3 days after a new release before opening routine version-update PRs.
-    # This does not affect Dependabot Security Updates.
+    # Wait 7 days after a new release before opening routine version-update PRs.
+    # Security updates are exempt from this cooldown.
     cooldown:
-      default-days: 3
+      default-days: 7
 
   - package-ecosystem: 'github-actions'
     directory: '/'
@@ -21,5 +21,6 @@ updates:
       all-actions:
         patterns:
           - '*'
+    # Security updates are exempt from this cooldown.
     cooldown:
-      default-days: 3
+      default-days: 7
