@@ -44,3 +44,19 @@ jobs:
         run: npm run lint
         env:
           CI: true
+
+  node-matrix:
+    name: Node matrix
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Verify all Node.js builds succeeded
+        env:
+          BUILD_RESULT: ${{ needs.build.result }}
+        run: |
+          if [ "$BUILD_RESULT" != "success" ]; then
+            echo "Node matrix did not succeed: $BUILD_RESULT" >&2
+            exit 1
+          fi
