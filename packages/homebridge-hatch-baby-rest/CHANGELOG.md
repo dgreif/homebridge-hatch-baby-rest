@@ -1,5 +1,23 @@
 # Changelog
 
+## 6.3.0
+
+### Minor Changes
+
+- [#229](https://github.com/dgreif/homebridge-hatch-baby-rest/pull/229) [`32bfc9f`](https://github.com/dgreif/homebridge-hatch-baby-rest/commit/32bfc9f0bf280f9c6d8ae3a203b86667c42ed7f9) Thanks [@dgreif](https://github.com/dgreif)! - Add direct light (brightness/hue/saturation) and volume control for the Hatch Baby (Rest Baby). The master Switch still toggles the first routine; a Lightbulb service exposes color/brightness and a Fan service (rotation speed = volume %) exposes volume so it's visible in Apple's Home app. Audio track selection is not exposed.
+
+### Patch Changes
+
+- [#171](https://github.com/dgreif/homebridge-hatch-baby-rest/pull/171) [`942d3be`](https://github.com/dgreif/homebridge-hatch-baby-rest/commit/942d3be22fcc20a649c435a70155c1752a055f98) Thanks [@dgreif](https://github.com/dgreif)! - Updated dependencies.
+
+- [#205](https://github.com/dgreif/homebridge-hatch-baby-rest/pull/205) [`0c96363`](https://github.com/dgreif/homebridge-hatch-baby-rest/commit/0c96363320f2bf3e4d46aab412bcc6542fe09715) Thanks [@dgreif](https://github.com/dgreif)! - Improve AWS IoT lifecycle and command-queue resilience across outages, reconnects, credential rotation, and failed startup connections.
+
+- [#224](https://github.com/dgreif/homebridge-hatch-baby-rest/pull/224) [`75cfd22`](https://github.com/dgreif/homebridge-hatch-baby-rest/commit/75cfd22f3e6bc9cbeec306e2326885e9a43c628e) Thanks [@dgreif](https://github.com/dgreif)! - Add Node.js 26 support while retaining Node.js 20, 22, and 24.
+
+- [#229](https://github.com/dgreif/homebridge-hatch-baby-rest/pull/229) [`32bfc9f`](https://github.com/dgreif/homebridge-hatch-baby-rest/commit/32bfc9f0bf280f9c6d8ae3a203b86667c42ed7f9) Thanks [@dgreif](https://github.com/dgreif)! - Log failures when enabling a Hatch Baby routine instead of allowing an unhandled promise rejection.
+
+- [#204](https://github.com/dgreif/homebridge-hatch-baby-rest/pull/204) [`f9612ca`](https://github.com/dgreif/homebridge-hatch-baby-rest/commit/f9612ca1fe65ed77645d247a5efd067bef421d8b) Thanks [@dgreif](https://github.com/dgreif)! - Updated dependencies
+
 ## 6.2.2
 
 ### Patch Changes
