@@ -6,7 +6,11 @@ import { Restore } from './restore.ts'
 import { logError, logInfo } from '../shared/util.ts'
 
 export class RestoreAccessory extends BaseAccessory {
-  constructor(restore: Restore | RestIot, accessory: PlatformAccessory) {
+  constructor(
+    restore: Restore | RestIot,
+    accessory: PlatformAccessory,
+    reduceLogging = false,
+  ) {
     super(restore, accessory)
 
     const { Service, Characteristic } = hap,
@@ -19,6 +23,7 @@ export class RestoreAccessory extends BaseAccessory {
       (on) => {
         logInfo(
           `Turning ${on ? `on first ${stepName} for` : 'off'} ${restore.name}`,
+          reduceLogging,
         )
         if (on) {
           // for RestIot devices, turnOnRoutine fetches routines over HTTPS

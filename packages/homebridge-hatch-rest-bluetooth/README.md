@@ -31,7 +31,8 @@ To add a Rest night light to your homebridge setup, first open the Hatch app on 
       "restLights": [
         {
           "name": "Kid's Night Light",
-          "macAddress": "12:34:56:78:90:AB"
+          "macAddress": "12:34:56:78:90:AB",
+          "reduceLogging": false
         }
       ]
     }

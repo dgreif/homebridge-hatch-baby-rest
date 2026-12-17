@@ -37,7 +37,8 @@ The Hatch sounds machines use WiFi to directly interact with Hatch's api. This a
     {
       "platform": "HatchBabyRest",
       "email": "someone@gmail.com",
-      "password": "secret password"
+      "password": "secret password",
+      "reduceLogging": false
     }
   ]
 }

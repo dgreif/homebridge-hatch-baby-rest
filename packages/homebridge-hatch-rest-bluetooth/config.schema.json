@@ -22,6 +22,12 @@
               "description": "Found in device settings in the Hatch Baby Rest app",
               "placeholder": "MAC Address",
               "required": true
+            },
+            "reduceLogging": {
+              "title": "Reduce Logging",
+              "type": "boolean",
+              "default": false,
+              "required": false
             }
           }
         }

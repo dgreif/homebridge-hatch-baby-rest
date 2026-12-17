@@ -17,6 +17,7 @@ export const platformName = 'HatchRestBluetooth'
 interface RestLightConfig {
   name: string
   macAddress: string
+  reduceLogging?: boolean
 }
 
 export interface HatchRestBluetoothPlatformOptions {
@@ -74,7 +75,12 @@ export class HatchRestBluetoothPlatform implements DynamicPlatformPlugin {
   loadDevices() {
     const restLights =
         this.config.restLights?.map(
-          (lightConfig) => new Rest(lightConfig.name, lightConfig.macAddress),
+          (lightConfig) =>
+            new Rest(
+              lightConfig.name,
+              lightConfig.macAddress,
+              Boolean(lightConfig.reduceLogging),
+            ),
         ) || [],
       { api } = this,
       cachedAccessoryIds = Object.keys(this.homebridgeAccessories),
@@ -104,7 +110,11 @@ export class HatchRestBluetoothPlatform implements DynamicPlatformPlugin {
         homebridgeAccessory =
           this.homebridgeAccessories[uuid] || createHomebridgeAccessory()
 
-      new LightAndSoundMachineAccessory(device, homebridgeAccessory)
+      new LightAndSoundMachineAccessory(
+        device,
+        homebridgeAccessory,
+        device.reduceLogging,
+      )
 
       this.homebridgeAccessories[uuid] = homebridgeAccessory
       activeAccessoryIds.push(uuid)
