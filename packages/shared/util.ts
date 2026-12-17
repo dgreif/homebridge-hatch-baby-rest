@@ -21,8 +21,10 @@ export function logDebug(message: any) {
   }
 }
 
-export function logInfo(message: any) {
-  logger.logInfo(message)
+export function logInfo(message: any, disabled = false) {
+  if (!disabled) {
+    logger.logInfo(message)
+  }
 }
 
 export function logError(message: any) {

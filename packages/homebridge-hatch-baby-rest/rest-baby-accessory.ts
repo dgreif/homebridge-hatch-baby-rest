@@ -8,7 +8,11 @@ import { logError, logInfo } from '../shared/util.ts'
 import { RestBaby } from './rest-baby.ts'
 
 export class RestBabyAccessory extends BaseAccessory {
-  constructor(restBaby: RestBaby, accessory: PlatformAccessory) {
+  constructor(
+    restBaby: RestBaby,
+    accessory: PlatformAccessory,
+    reduceLogging = false,
+  ) {
     super(restBaby, accessory)
 
     const { Service, Characteristic } = hap,
@@ -46,7 +50,10 @@ export class RestBabyAccessory extends BaseAccessory {
       onOffService.getCharacteristic(Characteristic.On),
       restBaby.onSomeContentPlaying,
       (on) => {
-        logInfo(`Turning ${on ? 'on first routine for' : 'off'} ${name}`)
+        logInfo(
+          `Turning ${on ? 'on first routine for' : 'off'} ${name}`,
+          reduceLogging,
+        )
         if (on) {
           restBaby.turnOnRoutine().catch((error) => {
             logError(`Failed to turn on first routine for ${name}`)

@@ -23,6 +23,7 @@ import { IotClientLifecycle } from './iot-client-lifecycle.ts'
 
 export interface ApiConfig extends EmailAuth {
   debug?: boolean
+  reduceLogging?: boolean
 }
 
 const knownProducts: Product[] = [

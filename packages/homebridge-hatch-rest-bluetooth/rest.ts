@@ -62,6 +62,7 @@ export class Rest implements LightAndSoundMachine {
 
   public readonly name
   public readonly macAddress
+  public readonly reduceLogging
 
   onFeedback = new BehaviorSubject<Feedback>({
     time: 0,
@@ -105,9 +106,10 @@ export class Rest implements LightAndSoundMachine {
 
   reconnectSubscription?: Subscription
 
-  constructor(name: string, macAddress: string) {
+  constructor(name: string, macAddress: string, reduceLogging = false) {
     this.name = name
     this.macAddress = macAddress
+    this.reduceLogging = reduceLogging
     this.peripheralPromise = this.getPeripheralByAddress(this.macAddress)
 
     this.getDevice().then((device) => {
@@ -127,7 +129,7 @@ export class Rest implements LightAndSoundMachine {
   }
 
   async getPeripheralByAddress(address: string) {
-    logInfo('Waiting for bluetooth to power on')
+    logInfo('Waiting for bluetooth to power on', this.reduceLogging)
 
     await firstValueFrom(
       fromEvent(this.noble, 'stateChange').pipe(
@@ -153,6 +155,7 @@ export class Rest implements LightAndSoundMachine {
               `Found device ${
                 peripheral.advertisement.localName
               } with address ${peripheral.address || peripheral.addressType}`,
+              this.reduceLogging,
             )
 
             if (peripheral.addressType === 'unknown') {
@@ -170,7 +173,7 @@ export class Rest implements LightAndSoundMachine {
         ),
       )
 
-    logInfo('Scanning for ' + this.name)
+    logInfo('Scanning for ' + this.name, this.reduceLogging)
     this.noble.startScanning(['180a'])
 
     return peripheralPromise
@@ -183,9 +186,15 @@ export class Rest implements LightAndSoundMachine {
       return device
     }
 
-    logInfo(`Connecting to ${device.advertisement.localName}...`)
+    logInfo(
+      `Connecting to ${device.advertisement.localName}...`,
+      this.reduceLogging,
+    )
     await promisify(device.connect.bind(device) as any)()
-    logInfo(`Connected to ${device.advertisement.localName}`)
+    logInfo(
+      `Connected to ${device.advertisement.localName}`,
+      this.reduceLogging,
+    )
     return device
   }
 
@@ -197,7 +206,10 @@ export class Rest implements LightAndSoundMachine {
 
     if (this.device) {
       this.device.disconnect()
-      logInfo(`Disconnected from ${this.device.advertisement.localName}`)
+      logInfo(
+        `Disconnected from ${this.device.advertisement.localName}`,
+        this.reduceLogging,
+      )
     }
     this.discoverServicesPromise = undefined
   }

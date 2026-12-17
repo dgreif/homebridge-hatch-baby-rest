@@ -1,6 +1,6 @@
 import { ApiConfig, HatchBabyApi } from './api.ts'
 import { hap, isTestHomebridge } from '../shared/hap.ts'
-import { delay, useLogger } from '../shared/util.ts'
+import { delay, logInfo, useLogger } from '../shared/util.ts'
 import { LightAndSoundMachineAccessory } from '../shared/light-and-sound-machine.ts'
 import { SoundMachineAccessory } from '../shared/sound-machine.ts'
 import type {
@@ -83,8 +83,9 @@ export class HatchBabyRestPlatform implements DynamicPlatformPlugin {
   }
 
   configureAccessory(accessory: PlatformAccessory) {
-    this.log.info(
+    logInfo(
       `Configuring cached accessory ${accessory.UUID} ${accessory.displayName}`,
+      this.config.reduceLogging,
     )
     this.log.debug('%j', accessory)
     this.homebridgeAccessories[accessory.UUID] = accessory
@@ -135,7 +136,7 @@ export class HatchBabyRestPlatform implements DynamicPlatformPlugin {
         ...restBabies,
       ]
 
-    this.log.info('Configuring Hatch Devices:')
+    logInfo('Configuring Hatch Devices:', this.config.reduceLogging)
 
     if (devices.length) {
       const countByModel = devices.reduce(
@@ -148,12 +149,13 @@ export class HatchBabyRestPlatform implements DynamicPlatformPlugin {
       )
 
       Object.entries(countByModel).forEach(([model, count]) => {
-        this.log.info(`  ${model}: ${count}`)
+        logInfo(`  ${model}: ${count}`, this.config.reduceLogging)
       })
     } else {
       this.log.info('  No supported devices found')
     }
 
+    const reduceLogging = Boolean(this.config.reduceLogging)
     devices.forEach((device) => {
       const id = device.id,
         uuid = hap.uuid.generate(debugPrefix + id),
@@ -174,11 +176,15 @@ export class HatchBabyRestPlatform implements DynamicPlatformPlugin {
           this.homebridgeAccessories[uuid] || createHomebridgeAccessory()
 
       if (device instanceof RestBaby) {
-        new RestBabyAccessory(device, homebridgeAccessory)
+        new RestBabyAccessory(device, homebridgeAccessory, reduceLogging)
       } else if (device instanceof Restore || device instanceof RestIot) {
-        new RestoreAccessory(device, homebridgeAccessory)
+        new RestoreAccessory(device, homebridgeAccessory, reduceLogging)
       } else if ('onBrightness' in device) {
-        new LightAndSoundMachineAccessory(device, homebridgeAccessory)
+        new LightAndSoundMachineAccessory(
+          device,
+          homebridgeAccessory,
+          reduceLogging,
+        )
       } else {
         new SoundMachineAccessory(device, homebridgeAccessory)
       }

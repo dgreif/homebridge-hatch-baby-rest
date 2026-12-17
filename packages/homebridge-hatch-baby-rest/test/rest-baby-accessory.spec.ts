@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { BehaviorSubject } from 'rxjs'
 import type { CharacteristicValue, HAP, PlatformAccessory } from 'homebridge'
 import { setHap } from '../../shared/hap.ts'
+import { useLogger } from '../../shared/util.ts'
 import { RestBabyAccessory } from '../rest-baby-accessory.ts'
 import type { RestBaby } from '../rest-baby.ts'
 
@@ -90,15 +91,56 @@ describe('RestBabyAccessory', () => {
   afterEach(() => {
     vi.useRealTimers()
     vi.restoreAllMocks()
+    useLogger({ logInfo: vi.fn(), logError: vi.fn() })
+  })
+
+  it('scopes disabled logging to one accessory instance', () => {
+    const infoLogger = vi.fn(),
+      disabled = createAccessory(),
+      enabled = createAccessory(),
+      disabledRestBaby = createRestBaby(),
+      enabledRestBaby = createRestBaby()
+
+    useLogger({ logInfo: infoLogger, logError: vi.fn() })
+    setHap({ Service, Characteristic } as unknown as HAP)
+    new RestBabyAccessory(
+      disabledRestBaby as unknown as RestBaby,
+      disabled.accessory,
+      true,
+    )
+    new RestBabyAccessory(
+      enabledRestBaby as unknown as RestBaby,
+      enabled.accessory,
+      false,
+    )
+
+    const disabledSetter = disabled.services
+        .get(Service.Switch)
+        ?.getCharacteristic(Characteristic.On).setHandler,
+      enabledSetter = enabled.services
+        .get(Service.Switch)
+        ?.getCharacteristic(Characteristic.On).setHandler
+    if (!disabledSetter || !enabledSetter) {
+      throw new Error('Switch On setters were not registered')
+    }
+
+    disabledSetter(true, vi.fn())
+    enabledSetter(true, vi.fn())
+
+    expect(infoLogger).toHaveBeenCalledOnce()
+    expect(infoLogger).toHaveBeenCalledWith(
+      'Turning on first routine for Hatch Baby',
+    )
   })
 
   it('logs routine activation failures from the Switch setter', async () => {
     const error = new Error('Routine request failed'),
-      errorLogger = vi.spyOn(console, 'error').mockImplementation(() => {}),
+      errorLogger = vi.fn(),
       { accessory, services } = createAccessory(),
       restBaby = createRestBaby()
     restBaby.turnOnRoutine.mockRejectedValue(error)
 
+    useLogger({ logInfo: vi.fn(), logError: errorLogger })
     setHap({ Service, Characteristic } as unknown as HAP)
     new RestBabyAccessory(restBaby as unknown as RestBaby, accessory)
 
