@@ -87,6 +87,12 @@ export class Rest implements LightAndSoundMachine {
   onBrightness = this.fromFeedback((feedback) =>
     convertFromHexRange(feedback.color.a, 100),
   )
+  // Off reports can retain brightness and track values. Derive tile state
+  // from one report without changing the values used by the controls.
+  onLightOn = this.fromFeedback(
+    ({ power, color }) =>
+      power === true && convertFromHexRange(color.a, 100) > 0,
+  )
   onHsb = this.onColor.pipe(map((color) => rgbToHsb(color, 255)))
   onHue = this.onHsb.pipe(
     map((hsb) => hsb.h),
@@ -97,9 +103,8 @@ export class Rest implements LightAndSoundMachine {
     distinctUntilChanged(),
   )
   onAudioTrack = this.fromFeedback((feedback) => feedback.audioTrack)
-  onAudioPlaying = this.onAudioTrack.pipe(
-    map((track) => track !== AudioTrack.None),
-    distinctUntilChanged(),
+  onAudioPlaying = this.fromFeedback(
+    ({ power, audioTrack }) => power === true && audioTrack !== AudioTrack.None,
   )
   onUsingConnection = new Subject()
 
