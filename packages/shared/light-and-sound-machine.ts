@@ -8,6 +8,7 @@ import { SoundMachine, SoundMachineAccessory } from './sound-machine.ts'
 
 export interface LightAndSoundMachine extends SoundMachine {
   onIsPowered: Observable<boolean>
+  onLightOn?: Observable<boolean>
   onBrightness: Observable<number>
   onHue: Observable<number>
   onSaturation: Observable<number>
@@ -56,7 +57,8 @@ export class LightAndSoundMachineAccessory extends SoundMachineAccessory {
 
     this.registerCharacteristic(
       lightService.getCharacteristic(Characteristic.On),
-      onBrightness.pipe(map((brightness) => Boolean(brightness))),
+      light.onLightOn ??
+        onBrightness.pipe(map((brightness) => Boolean(brightness))),
       (on) => {
         if (on) {
           context.b = context.previousBrightness || 100
