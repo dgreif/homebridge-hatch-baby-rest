@@ -32,6 +32,29 @@ export class RestMini extends IotDevice<RestMiniState> implements SoundMachine {
 
   onFirmwareVersion = this.onState.pipe(map((state) => state.deviceInfo.f))
 
+  tryNamedVolume(percentage: number) {
+    return this.tryNamedUpdate({
+      current: { sound: { v: convertFromPercentage(percentage) } },
+    })
+  }
+
+  tryNamedAudioPlaying(playing: boolean) {
+    return this.tryNamedUpdate({
+      current: { playing: playing ? 'remote' : 'none', step: playing ? 1 : 0 },
+    })
+  }
+
+  tryNamedAudioTrack(id: RestMiniAudioTrack) {
+    if (id === RestMiniAudioTrack.None) return this.tryNamedAudioPlaying(false)
+    return this.tryNamedUpdate({
+      current: {
+        playing: 'remote',
+        step: 1,
+        sound: { id, until: 'indefinite' },
+      },
+    })
+  }
+
   setVolume(percentage: number) {
     this.update({
       current: {

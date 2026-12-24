@@ -15,6 +15,8 @@ import { RestIot } from './rest-iot.ts'
 import { Restore } from './restore.ts'
 import { RestBaby } from './rest-baby.ts'
 import { RestBabyAccessory } from './rest-baby-accessory.ts'
+import { RestMini } from './rest-mini.ts'
+import { configureNamedRestMini } from './named-rest-mini.ts'
 
 export const pluginName = 'homebridge-hatch-baby-rest'
 export const platformName = 'HatchBabyRest'
@@ -154,10 +156,32 @@ export class HatchBabyRestPlatform implements DynamicPlatformPlugin {
       this.log.info('  No supported devices found')
     }
 
+    const namedMini: unknown = this.config.appleHomeNamedMini
+
     devices.forEach((device) => {
-      const id = device.id,
-        uuid = hap.uuid.generate(debugPrefix + id),
-        displayName = debugPrefix + device.name,
+      const { id } = device,
+        displayName = debugPrefix + device.name
+      if (
+        device instanceof RestMini &&
+        typeof namedMini === 'string' &&
+        namedMini.length > 0 &&
+        device.name === namedMini &&
+        restMinis.filter((mini) => mini.name === device.name).length === 1
+      ) {
+        const receiverUuid = hap.uuid.generate(
+            debugPrefix + 'rest-mini-named:' + id,
+          ),
+          receiver = new api.platformAccessory(
+            `${displayName} Hatch`,
+            receiverUuid,
+            hap.Categories.AUDIO_RECEIVER,
+          )
+        configureNamedRestMini(device, receiver)
+        api.publishExternalAccessories(pluginName, [receiver])
+        if (this.config.appleHomeRetireOriginalMini === true) return
+      }
+
+      const uuid = hap.uuid.generate(debugPrefix + id),
         createHomebridgeAccessory = () => {
           const accessory = new api.platformAccessory(
             displayName,

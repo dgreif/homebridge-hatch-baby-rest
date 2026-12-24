@@ -31,6 +31,30 @@ export function convertToPercentage(value: number) {
 
 export class IotDevice<T> {
   private onCurrentState = new BehaviorSubject<T | null>(null)
+  private reportedState = new BehaviorSubject<T | null>(null)
+  readonly onReportedState = this.reportedState.pipe(
+    filter((state): state is T => state !== null),
+  )
+  private onlineNamedControlClient?: AwsIotDevice
+
+  // The interactive surface must never queue an action for a later connection.
+  protected async tryNamedUpdate(update: DeepPartial<T>): Promise<boolean> {
+    const client = this.mqttClient
+    if (!client || this.onlineNamedControlClient !== client) return false
+    const ready = await Promise.race([
+      this.latestRegistrationOutcome,
+      delay(400).then(() => false),
+    ])
+    if (
+      !ready ||
+      this.mqttClient !== client ||
+      this.onlineNamedControlClient !== client
+    ) {
+      return false
+    }
+    return !!client.update(this.info.thingName, { state: { desired: update } })
+  }
+
   private get mqttClient() {
     return this.onIotClient.getValue()
   }
@@ -74,10 +98,16 @@ export class IotDevice<T> {
     let getClientToken: string
 
     mqttClient.on('close', () => {
+      if (this.onlineNamedControlClient === mqttClient) {
+        this.onlineNamedControlClient = undefined
+      }
       logDebug('MQTT client closed')
     })
 
     mqttClient.on('offline', () => {
+      if (this.onlineNamedControlClient === mqttClient) {
+        this.onlineNamedControlClient = undefined
+      }
       logDebug('MQTT client offline')
     })
 
@@ -99,6 +129,13 @@ export class IotDevice<T> {
         if (clientToken === getClientToken) {
           const { state } = status
 
+          if (
+            this.mqttClient === mqttClient &&
+            state.reported &&
+            typeof state.reported === 'object'
+          ) {
+            this.reportedState.next(state.reported)
+          }
           this.onCurrentState.next(assignState(state.reported, state.desired))
         }
       },
@@ -111,6 +148,16 @@ export class IotDevice<T> {
         return
       }
 
+      if (
+        this.mqttClient === mqttClient &&
+        s.state?.reported &&
+        typeof s.state.reported === 'object'
+      ) {
+        this.reportedState.next(
+          assignState<T>(this.reportedState.getValue() || {}, s.state.reported),
+        )
+      }
+      if (!s.state) return
       this.onCurrentState.next(
         assignState(
           assignState(currentState, s.state.reported),
@@ -125,6 +172,9 @@ export class IotDevice<T> {
     let registered = false
     const connectAndRegisterPromise = new Promise<void>((resolve) => {
         mqttClient.on('connect', () => {
+          if (this.mqttClient === mqttClient) {
+            this.onlineNamedControlClient = mqttClient
+          }
           if (registered) {
             // SDK-internal reconnect on the same client: the thing is already
             // registered (re-registering errors), but the shadow may have

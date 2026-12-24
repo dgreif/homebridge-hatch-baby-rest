@@ -16,6 +16,17 @@
         "type": "string",
         "placeholder": "Password",
         "required": false
+      },
+      "appleHomeNamedMini": {
+        "title": "Enable named controls for this Rest Mini",
+        "type": "string",
+        "description": "Exact device name in Hatch. Adds a separately paired receiver with named sounds, power and volume. Leaves the original sound fan during migration."
+      },
+      "appleHomeRetireOriginalMini": {
+        "title": "Retire the original Mini controls",
+        "description": "Only after pairing, testing and moving automations to the named Rest Mini receiver. Applies only to the exact opted-in Mini.",
+        "type": "boolean",
+        "default": false
       }
     }
   }
