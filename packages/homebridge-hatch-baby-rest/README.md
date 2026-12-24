@@ -46,3 +46,7 @@ The Hatch sounds machines use WiFi to directly interact with Hatch's api. This a
 ### Device Discovery
 
 If you have a new device which is not yet supported, you will see a message like `Unsupported Product Found: restoreV4`. In this case, add `"debug": true` to your config and restart homebridge. This will log the device information and IoT state to the console. Please open an issue with this information and we will see if we can add support for your device.
+
+### Optional Rest Mini controls in Apple Home
+
+The Rest Mini can publish a separately pairable receiver with a named sound picker, master on/off, and a volume slider. It does not add a light control. Opt in for one uniquely named Mini. The existing accessory stays in Home unless you explicitly retire it after pairing, testing, and moving any scenes and automations to the new receiver.
